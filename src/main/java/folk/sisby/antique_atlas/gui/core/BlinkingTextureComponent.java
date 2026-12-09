@@ -1,6 +1,6 @@
 package folk.sisby.antique_atlas.gui.core;
 
-import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;

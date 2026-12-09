@@ -49,7 +49,7 @@ public record HandheldAtlasRenderer(int bookX, int bookY, int bookWidth, int boo
 
 		DrawBatcher.drawSingle(target, AtlasScreen.BOOK, bookWidth, bookHeight, bookX, bookY, 0.01F, bookWidth, bookHeight, 0, 0, bookWidth, bookHeight, 0xFFFFFFFF, false);
 
-		if (!(MinecraftClient.getInstance().currentScreen instanceof AtlasScreen)) {
+		if (!(MinecraftClient.getInstance().guiManager.getCurrentScreen() instanceof AtlasScreen)) {
 			renderTiles(target, 0xFFFFFFFF);
 
 			overlays.keySet().forEach(id -> overlays.get(id).onRender(new AtlasOverlay.AtlasRenderContext(this, target, null, null, 1.0F, AntiqueAtlas.getOrderedFriends())));

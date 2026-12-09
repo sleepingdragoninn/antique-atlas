@@ -9,7 +9,7 @@ import net.minecraft.client.util.InputUtil;
 
 public class AntiqueAtlasKeybindings {
 	public static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(AntiqueAtlas.id("antique_atlas"));
-	public static final KeyBinding ATLAS_KEYMAPPING = new KeyBinding("key.antique_atlas.open", InputUtil.Type.KEYSYM, 77, CATEGORY);
+	public static final KeyBinding ATLAS_KEYMAPPING = new KeyBinding("key.antique_atlas.open", InputUtil.Type.KEYBOARD, 77, CATEGORY);
 
 	public static void init() {
 		KeyMappingHelper.registerKeyMapping(ATLAS_KEYMAPPING);

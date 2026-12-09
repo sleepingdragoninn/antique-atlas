@@ -2,7 +2,7 @@ package folk.sisby.antique_atlas.gui.core;
 
 import folk.sisby.antique_atlas.AntiqueAtlas;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;

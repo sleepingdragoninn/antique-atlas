@@ -69,12 +69,12 @@ public class AntiqueAtlas implements ClientModInitializer {
 	}
 
 	public static AtlasScreen openAtlasScreen() {
-		if (MinecraftClient.getInstance().currentScreen == null && (!AntiqueAtlas.CONFIG.requireItem || (MinecraftClient.getInstance().player != null && AntiqueAtlas.hasHandheldAtlas(MinecraftClient.getInstance().player)))) {
+		if (MinecraftClient.getInstance().guiManager.getCurrentScreen() == null && (!AntiqueAtlas.CONFIG.requireItem || (MinecraftClient.getInstance().player != null && AntiqueAtlas.hasHandheldAtlas(MinecraftClient.getInstance().player)))) {
 			AtlasScreen screen = new AtlasScreen();
 			screen.init();
 			screen.prepareToOpen();
 			screen.tick();
-			MinecraftClient.getInstance().setScreen(screen);
+			MinecraftClient.getInstance().guiManager.setScreen(screen);
 			return screen;
 		}
 		return null;

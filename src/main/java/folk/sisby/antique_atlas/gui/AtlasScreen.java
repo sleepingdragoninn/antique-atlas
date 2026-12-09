@@ -20,7 +20,7 @@ import folk.sisby.surveyor.landmark.WorldLandmarks;
 import folk.sisby.surveyor.landmark.component.LandmarkComponentTypes;
 import folk.sisby.surveyor.util.RegionPos;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.input.KeyInput;
@@ -44,7 +44,6 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.WordUtils;
 import org.joml.Vector2d;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -213,11 +212,11 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 	}
 
 	public static boolean isShiftDown() {
-		return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT) || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
+		return InputUtil.isKeyPressed(340) || InputUtil.isKeyPressed(344);
 	}
 
 	public static boolean isAltDown() {
-		return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_ALT) || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow(), GLFW.GLFW_KEY_RIGHT_ALT);
+		return InputUtil.isKeyPressed(342) || InputUtil.isKeyPressed(346);
 	}
 
 	public int calculateMapScale() {
@@ -369,7 +368,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		if (super.mouseClicked(click, doubled)) return true;
 
 		// If clicked on the map, start dragging
-		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == GLFW.GLFW_MOUSE_BUTTON_2) {
+		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == 1) {
 			markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.getEntityWorld().getRegistryManager(), hoveredLandmark);
 			addChild(markerModal);
 
@@ -382,7 +381,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			state.switchTo(NORMAL, this);
 			return true;
 		} else if (!state.is(NORMAL) && !state.is(HIDING_MARKERS)) {
-			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == GLFW.GLFW_MOUSE_BUTTON_1) {
+			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == 0) {
 				markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.getEntityWorld().getRegistryManager(), Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, new BlockPos(screenXToWorldX(mouseX), 0, screenYToWorldZ(mouseY)))));
 				addChild(markerModal);
 
@@ -394,7 +393,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 
 				state.switchTo(NORMAL, this);
 				return true;
-			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == GLFW.GLFW_MOUSE_BUTTON_1) {
+			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == 0) {
 				if (worldAtlasData.deleteLandmark(dim, hoveredLandmark)) {
 					updateBookmarkerList();
 					MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1F, 0.5F));
@@ -449,18 +448,18 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			close();
 			return true;
 		}
-		switch (input.key()) {
-			case GLFW.GLFW_KEY_UP -> navigateMap(0, NAVIGATE_STEP);
-			case GLFW.GLFW_KEY_DOWN -> navigateMap(0, -NAVIGATE_STEP);
-			case GLFW.GLFW_KEY_LEFT -> navigateMap(NAVIGATE_STEP, 0);
-			case GLFW.GLFW_KEY_RIGHT -> navigateMap(-NAVIGATE_STEP, 0);
-			case GLFW.GLFW_KEY_EQUAL, GLFW.GLFW_KEY_KP_ADD -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
-			case GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_KP_SUBTRACT -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.maxTileChunks));
-			case GLFW.GLFW_KEY_TAB -> {
+		switch (input.getKey()) {
+			case 265 -> navigateMap(0, NAVIGATE_STEP);
+			case 264 -> navigateMap(0, -NAVIGATE_STEP);
+			case 263 -> navigateMap(NAVIGATE_STEP, 0);
+			case 262 -> navigateMap(-NAVIGATE_STEP, 0);
+			case 61, 334 -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
+			case 45, 333 -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.maxTileChunks));
+			case 258 -> {
 				List<RegistryKey<World>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(client.getNetworkHandler());
 				if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
 			}
-			case GLFW.GLFW_KEY_ESCAPE -> close();
+			case 256 -> close();
 			default -> {
 				return super.keyPressed(input);
 			}

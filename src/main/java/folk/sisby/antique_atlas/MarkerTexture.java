@@ -3,7 +3,7 @@ package folk.sisby.antique_atlas;
 import folk.sisby.antique_atlas.util.ColorUtil;
 import folk.sisby.antique_atlas.util.DrawBatcher;
 import folk.sisby.antique_atlas.util.DrawTarget;
-import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;

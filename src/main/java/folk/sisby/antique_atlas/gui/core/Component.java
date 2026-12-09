@@ -423,7 +423,7 @@ public class Component extends Screen {
 		if (parent != null) {
 			parent.removeChild(this); // This sets parent to null
 		} else {
-			MinecraftClient.getInstance().setScreen(null);
+			MinecraftClient.getInstance().guiManager.setScreen(null);
 		}
 	}
 

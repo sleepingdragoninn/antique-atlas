@@ -1,6 +1,6 @@
 package folk.sisby.antique_atlas.util;
 
-import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.render.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
@@ -148,7 +148,7 @@ public interface DrawTarget {
 
 		@Override
 		public void fill(int x1, int y1, int x2, int y2, float z, int argb) {
-			queue.submitCustom(matrices, RenderLayers.textBackgroundSeeThrough(), (entry, vertexConsumer) -> {
+			queue.submitCustom(matrices, RenderLayers.debugQuads(), (entry, vertexConsumer) -> {
 				vertexConsumer.vertex(entry, x1, y1, z).color(argb).light(light);
 				vertexConsumer.vertex(entry, x1, y2, z).color(argb).light(light);
 				vertexConsumer.vertex(entry, x2, y2, z).color(argb).light(light);

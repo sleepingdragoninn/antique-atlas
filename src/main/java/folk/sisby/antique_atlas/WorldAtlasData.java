@@ -169,7 +169,7 @@ public class WorldAtlasData {
 
 	public void onLandmarksAdded(WorldSummary summary, Multimap<UUID, Identifier> landmarks) {
 		landmarks.forEach((type, pos) -> this.addLandmark(summary.landmarks().get(type, pos)));
-		if (MinecraftClient.getInstance().currentScreen instanceof AtlasScreen as) as.updateBookmarkerList();
+		if (MinecraftClient.getInstance().guiManager.getCurrentScreen() instanceof AtlasScreen as) as.updateBookmarkerList();
 	}
 
 	public void onLandmarksRemoved(WorldSummary summary, Multimap<UUID, Identifier> landmarks) {
@@ -179,7 +179,7 @@ public class WorldAtlasData {
 				if (landmarkMarkers.get(type).isEmpty()) landmarkMarkers.remove(type);
 			}
 		});
-		if (MinecraftClient.getInstance().currentScreen instanceof AtlasScreen as) as.updateBookmarkerList();
+		if (MinecraftClient.getInstance().guiManager.getCurrentScreen() instanceof AtlasScreen as) as.updateBookmarkerList();
 	}
 
 	public boolean deleteLandmark(RegistryKey<World> dimension, Landmark landmark) {

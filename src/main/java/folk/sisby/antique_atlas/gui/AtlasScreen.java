@@ -368,7 +368,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		if (super.mouseClicked(click, doubled)) return true;
 
 		// If clicked on the map, start dragging
-		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == 1) {
+		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RIGHT) {
 			markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.getEntityWorld().getRegistryManager(), hoveredLandmark);
 			addChild(markerModal);
 
@@ -381,7 +381,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			state.switchTo(NORMAL, this);
 			return true;
 		} else if (!state.is(NORMAL) && !state.is(HIDING_MARKERS)) {
-			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == 0) {
+			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT) {
 				markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.getEntityWorld().getRegistryManager(), Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, new BlockPos(screenXToWorldX(mouseX), 0, screenYToWorldZ(mouseY)))));
 				addChild(markerModal);
 
@@ -393,7 +393,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 
 				state.switchTo(NORMAL, this);
 				return true;
-			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == 0) {
+			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT) {
 				if (worldAtlasData.deleteLandmark(dim, hoveredLandmark)) {
 					updateBookmarkerList();
 					MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1F, 0.5F));

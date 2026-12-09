@@ -26,7 +26,7 @@ Drag the map to pan, scroll to zoom, and use the bookmark buttons to create and 
 > ![handheld atlas](https://cdn.modrinth.com/data/Y5Ve4Ui4/images/b3002225851522c2d4eabc7462a374fbcdd2db6b.png)
 
 - Automatic migration of waypoints from Xaero's Minimap, and a shared save format with [Hoofprint](https://modrinth.com/mod/hoofprint).
-- Extra features via addons like [Antique Trains](https://modrinth.com/mod/antique-trains) and [Antique Atlas Compass HUD](https://modrinth.com/mod/antique-atlas-compass-hud)!
+- Extra features via addons like [Antique Trains](https://modrinth.com/mod/antique-trains) and [Dead Reckoning](https://modrinth.com/mod/dead-reckoning)!
 
 ## Mixed-Side / Singleplayer Features
 
@@ -54,7 +54,7 @@ Issues and suggestions regarding map sharing, explored map area, and automatic m
 
 ## Configuration
 
-Antique Atlas can be configured from `config/antique-atlas.toml` or in-game using [McQoy](https://modrinth.com/mod/mcqoy), including:<br/>
+Antique Atlas can be configured from `config/antique-atlas.toml`, from its config screen in [Mod Menu](https://modrinth.com/mod/modmenu), or in-game using [McQoy](https://modrinth.com/mod/mcqoy), including:<br/>
 - Whether to require having an atlas item in the inventory in order to enable the map hotkey.
 - Adjustments to the size and scale of the map screen.
 - Adjustments to which structures to mark on the map.

@@ -93,7 +93,7 @@ public class WorldAtlasData {
 			if (pos == null) break;
 			Pair<TerrainTileProvider, TileElevation> tile = summary.dimension() == World.NETHER ? TerrainTiling.terrainToTileNether(summary, pos) : TerrainTiling.terrainToTile(summary, pos);
 			if (tile != null) {
-				tileScope.extendTo(pos.x, pos.z);
+				tileScope.extendTo(pos.x(), pos.z());
 				biomeTiles.put(pos, tile.left().getTexture(pos, tile.right()));
 				debugBiomes.put(pos, tile.left());
 				debugBiomePredicates.put(pos, tile.right() == null ? null : tile.right().getName());
@@ -169,7 +169,7 @@ public class WorldAtlasData {
 
 	public void onLandmarksAdded(WorldSummary summary, Multimap<UUID, Identifier> landmarks) {
 		landmarks.forEach((type, pos) -> this.addLandmark(summary.landmarks().get(type, pos)));
-		if (MinecraftClient.getInstance().currentScreen instanceof AtlasScreen as) as.updateBookmarkerList();
+		if (MinecraftClient.getInstance().guiManager.getCurrentScreen() instanceof AtlasScreen as) as.updateBookmarkerList();
 	}
 
 	public void onLandmarksRemoved(WorldSummary summary, Multimap<UUID, Identifier> landmarks) {
@@ -179,7 +179,7 @@ public class WorldAtlasData {
 				if (landmarkMarkers.get(type).isEmpty()) landmarkMarkers.remove(type);
 			}
 		});
-		if (MinecraftClient.getInstance().currentScreen instanceof AtlasScreen as) as.updateBookmarkerList();
+		if (MinecraftClient.getInstance().guiManager.getCurrentScreen() instanceof AtlasScreen as) as.updateBookmarkerList();
 	}
 
 	public boolean deleteLandmark(RegistryKey<World> dimension, Landmark landmark) {

@@ -3,6 +3,7 @@ package folk.sisby.antique_atlas.gui.core;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.util.InputUtil;
+import org.lwjgl.sdl.SDLMouse;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -21,7 +22,7 @@ public class ButtonComponent extends Component {
 
 	@Override
 	public boolean mouseClicked(Click click, boolean doubled) {
-		if (!isClipped && click.button() == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT && isMouseOver(click.x(), click.y())) {
+		if (!isClipped && click.button() == SDLMouse.SDL_BUTTON_LEFT && isMouseOver(click.x(), click.y())) {
 			onClick();
 			return true;
 		}

@@ -28,5 +28,5 @@ fl = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fl" }
 yarn = { group = "org.relativitymc", name = "modern-yarn", version.ref = "yarn" }
 fapi = { group = "net.fabricmc.fabric-api", name = "fabric-api", version.ref = "fapi" }
 
-surveyor = { group = "folk.sisby", name = "surveyor-26.3", version.ref = "surveyor" }
+surveyor = { group = "folk.sisby", name = "surveyor", version.ref = "surveyor" }
 modmenu = { group = "com.terraformersmc", name = "modmenu", version.ref = "modmenu" }

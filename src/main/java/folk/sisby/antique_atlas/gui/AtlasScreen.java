@@ -44,6 +44,8 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.WordUtils;
 import org.joml.Vector2d;
+import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.sdl.SDLScancode;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -212,11 +214,11 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 	}
 
 	public static boolean isShiftDown() {
-		return InputUtil.isKeyPressed(340) || InputUtil.isKeyPressed(344);
+		return InputUtil.isKeyPressed(SDLScancode.SDL_SCANCODE_LSHIFT) || InputUtil.isKeyPressed(SDLScancode.SDL_SCANCODE_RSHIFT);
 	}
 
 	public static boolean isAltDown() {
-		return InputUtil.isKeyPressed(342) || InputUtil.isKeyPressed(346);
+		return InputUtil.isKeyPressed(SDLScancode.SDL_SCANCODE_LALT) || InputUtil.isKeyPressed(SDLScancode.SDL_SCANCODE_RALT);
 	}
 
 	public int calculateMapScale() {
@@ -368,7 +370,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 		if (super.mouseClicked(click, doubled)) return true;
 
 		// If clicked on the map, start dragging
-		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_RIGHT) {
+		if (state.is(NORMAL) && hoveredLandmark != null && hoveredLandmark.contains(LandmarkComponentTypes.POS) && !hoveredLandmark.owner().equals(WorldLandmarks.GLOBAL) && SurveyorClient.canModify(hoveredLandmark.owner()) && mouseState == SDLMouse.SDL_BUTTON_RIGHT) {
 			markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.getEntityWorld().getRegistryManager(), hoveredLandmark);
 			addChild(markerModal);
 
@@ -381,7 +383,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			state.switchTo(NORMAL, this);
 			return true;
 		} else if (!state.is(NORMAL) && !state.is(HIDING_MARKERS)) {
-			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT) {
+			if (state.is(PLACING_MARKER) && isMouseOverMap && mouseState == SDLMouse.SDL_BUTTON_LEFT) {
 				markerModal.setMarkerData(SurveyorClient.tryGetSummary(dim), player.getEntityWorld().getRegistryManager(), Landmark.create(SurveyorClient.getClientUuid(), AntiqueAtlas.id("newmarker"), b -> b.add(LandmarkComponentTypes.POS, new BlockPos(screenXToWorldX(mouseX), 0, screenYToWorldZ(mouseY)))));
 				addChild(markerModal);
 
@@ -393,7 +395,7 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 
 				state.switchTo(NORMAL, this);
 				return true;
-			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == org.lwjgl.sdl.SDLMouse.SDL_BUTTON_LEFT) {
+			} else if (state.is(DELETING_MARKER) && hoveredLandmark != null && isMouseOverMap && mouseState == SDLMouse.SDL_BUTTON_LEFT) {
 				if (worldAtlasData.deleteLandmark(dim, hoveredLandmark)) {
 					updateBookmarkerList();
 					MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1F, 0.5F));
@@ -448,18 +450,18 @@ public class AtlasScreen extends Component implements AtlasRenderer {
 			close();
 			return true;
 		}
-		switch (input.getKey()) {
-			case 265 -> navigateMap(0, NAVIGATE_STEP);
-			case 264 -> navigateMap(0, -NAVIGATE_STEP);
-			case 263 -> navigateMap(NAVIGATE_STEP, 0);
-			case 262 -> navigateMap(-NAVIGATE_STEP, 0);
-			case 61, 334 -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
-			case 45, 333 -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.maxTileChunks));
-			case 258 -> {
+		switch (input.getScancode()) {
+			case SDLScancode.SDL_SCANCODE_UP -> navigateMap(0, NAVIGATE_STEP);
+			case SDLScancode.SDL_SCANCODE_DOWN -> navigateMap(0, -NAVIGATE_STEP);
+			case SDLScancode.SDL_SCANCODE_LEFT -> navigateMap(NAVIGATE_STEP, 0);
+			case SDLScancode.SDL_SCANCODE_RIGHT -> navigateMap(-NAVIGATE_STEP, 0);
+			case SDLScancode.SDL_SCANCODE_EQUALS, SDLScancode.SDL_SCANCODE_KP_PLUS -> zoomIn(true, (16 << AntiqueAtlas.CONFIG.maxTilePixels));
+			case SDLScancode.SDL_SCANCODE_MINUS, SDLScancode.SDL_SCANCODE_KP_MINUS -> zoomOut(true, (1 << AntiqueAtlas.CONFIG.maxTileChunks));
+			case SDLScancode.SDL_SCANCODE_TAB -> {
 				List<RegistryKey<World>> regKeys = AntiqueAtlas.CONFIG.dimensions.getOrder(client.getNetworkHandler());
 				if (regKeys.contains(dim)) changeDim(regKeys.get((regKeys.size() + regKeys.indexOf(dim) + 1) % regKeys.size()));
 			}
-			case 256 -> close();
+			case SDLScancode.SDL_SCANCODE_ESCAPE -> close();
 			default -> {
 				return super.keyPressed(input);
 			}

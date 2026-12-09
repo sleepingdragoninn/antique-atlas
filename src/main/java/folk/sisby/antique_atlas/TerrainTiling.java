@@ -5,15 +5,14 @@ import folk.sisby.surveyor.WorldSummary;
 import folk.sisby.surveyor.terrain.ChunkSummary;
 import folk.sisby.surveyor.terrain.LayerSummary;
 import folk.sisby.surveyor.terrain.WorldTerrain;
+import folk.sisby.surveyor.util.RegistryPalette;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanArrayMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntArrayMap;
-import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBiomeTags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.util.Identifier;
@@ -68,7 +67,7 @@ public class TerrainTiling {
 	}
 
 	public static boolean isSwamp(Registry<Biome> biomeRegistry, Biome biome) {
-		return swampCache.computeIfAbsent(biome, b -> biomeRegistry.getEntry(b).isIn(ConventionalBiomeTags.SWAMP));
+		return swampCache.computeIfAbsent(biome, b -> biomeRegistry.getEntry(b).isIn(ConventionalBiomeTags.IS_SWAMP));
 	}
 
 	public static Pair<TerrainTileProvider, TileElevation> frequencyToTexture(int[][] possibleTiles, Registry<Biome> biomeRegistry, IndexedIterable<Biome> biomePalette) {
@@ -87,11 +86,13 @@ public class TerrainTiling {
 		if (bestFrequency == 0) return null;
 		int customTileIndex = biomeIndex - possibleTiles[0].length + CUSTOM_TILES.size();
 		Identifier providerId = customTileIndex >= 0 ? CUSTOM_TILES.get(customTileIndex) : biomeRegistry.getId(biomePalette.get(biomeIndex));
+		if (providerId == null) {
+			throw new RuntimeException(customTileIndex >= 0 ? "Custom tile index %s was out of bounds for size %s!".formatted(customTileIndex, CUSTOM_TILES.size()) : "Biome ID was null at index %s and instance %S!".formatted(biomeIndex, biomePalette.get(biomeIndex)));
+		}
 		return Pair.of(BiomeTileProviders.getInstance().getTileProvider(providerId), elevationOrdinal == TileElevation.values().length ? null : TileElevation.values()[elevationOrdinal]);
 	}
 
-	public static Pair<TerrainTileProvider, TileElevation> terrainToTile(WorldSummary summary, DynamicRegistryManager manager, ChunkPos pos) {
-		Registry<Biome> biomeRegistry = manager.get(RegistryKeys.BIOME);
+	public static Pair<TerrainTileProvider, TileElevation> terrainToTile(WorldSummary summary, ChunkPos pos) {
 		int defaultTile = CUSTOM_TILES.indexOf(summary.dimension() == World.END ? FeatureTiles.END_VOID : FeatureTiles.EMPTY);
 		boolean checkRavines = summary.dimension() == World.OVERWORLD;
 
@@ -102,8 +103,9 @@ public class TerrainTiling {
 		ChunkSummary chunk = terrain.get(pos);
 		if (chunk == null) return null; // Skip events fired for chunks we don't have yet (e.g. new shares)
 		@Nullable LayerSummary.Raw lithograph = chunk.toSingleLayer(null, null, topY);
-		IndexedIterable<Biome> biomePalette = terrain.getBiomePalette(pos);
-		IndexedIterable<Block> blockPalette = terrain.getBlockPalette(pos);
+		RegistryPalette<Biome>.ValueView biomePalette = terrain.getBiomePalette(pos);
+		RegistryPalette<Block>.ValueView blockPalette = terrain.getBlockPalette(pos);
+		Registry<Biome> biomeRegistry = biomePalette.registry(); // 1.21: ensures server registry is used in singleplayer
 		if (lithograph == null) return Pair.of(BiomeTileProviders.getInstance().getTileProvider(CUSTOM_TILES.get(defaultTile)), null);
 
 		int elevationSize = TileElevation.values().length;
@@ -136,8 +138,7 @@ public class TerrainTiling {
 		return frequencyToTexture(possibleTiles, biomeRegistry, biomePalette);
 	}
 
-	public static Pair<TerrainTileProvider, TileElevation> terrainToTileNether(WorldSummary summary, DynamicRegistryManager manager, ChunkPos pos) {
-		Registry<Biome> biomeRegistry = manager.get(RegistryKeys.BIOME);
+	public static Pair<TerrainTileProvider, TileElevation> terrainToTileNether(WorldSummary summary, ChunkPos pos) {
 		int defaultTile = CUSTOM_TILES.indexOf(FeatureTiles.BEDROCK_ROOF);
 
 		int topY = 999;
@@ -149,8 +150,9 @@ public class TerrainTiling {
 		if (chunk == null) return null; // Skip events fired for chunks we don't have yet (e.g. new shares)
 		@Nullable LayerSummary.Raw lowLithograph = chunk.toSingleLayer(null, NETHER_SCAN_HEIGHT, topY);
 		@Nullable LayerSummary.Raw fullLithograph = chunk.toSingleLayer(null, logicalTopY, topY);
-		IndexedIterable<Biome> biomePalette = terrain.getBiomePalette(pos);
-		IndexedIterable<Block> blockPalette = terrain.getBlockPalette(pos);
+		RegistryPalette<Biome>.ValueView biomePalette = terrain.getBiomePalette(pos);
+		RegistryPalette<Block>.ValueView blockPalette = terrain.getBlockPalette(pos);
+		Registry<Biome> biomeRegistry = biomePalette.registry(); // 1.21: ensures server registry is used in singleplayer
 
 		int elevationSize = TileElevation.values().length;
 		int elevationCount = elevationSize + 1;

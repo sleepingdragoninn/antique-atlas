@@ -12,9 +12,12 @@ import folk.sisby.surveyor.landmark.Landmark;
 import folk.sisby.surveyor.landmark.WorldLandmarks;
 import folk.sisby.surveyor.landmark.component.LandmarkComponentTypes;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.item.Item;
@@ -69,7 +72,7 @@ public class MarkerModal extends Component {
 		this.summary = summary;
 		this.manager = manager;
 		this.baseLandmark = baseLandmark;
-		this.selectedColor = Arrays.stream(DyeColor.values()).filter(d -> baseLandmark.contains(LandmarkComponentTypes.COLOR) && ColorUtil.rgbFromComponents(d.getColorComponents()) == baseLandmark.get(LandmarkComponentTypes.COLOR)).findAny().orElse(DyeColor.WHITE);
+		this.selectedColor = Arrays.stream(DyeColor.values()).filter(d -> baseLandmark.contains(LandmarkComponentTypes.COLOR) && d.getEntityColor() == baseLandmark.get(LandmarkComponentTypes.COLOR)).findAny().orElse(DyeColor.WHITE);
 		this.selectedTexture = MarkerTextures.getInstance().fromLandmark(baseLandmark);
 		if (!selectedTexture.keyId().getPath().startsWith("custom/")) selectedTexture = textureButtons.keySet().stream().findFirst().orElse(MarkerTexture.DEFAULT);
 		if (colorRadioGroup != null) updateSelected();
@@ -96,11 +99,11 @@ public class MarkerModal extends Component {
 				landmarks.remove(baseLandmark.owner(), baseLandmark.id());
 				landmarks.put(WorldAtlasData.copyLandmarkWith(
 					baseLandmark,
-					selectedTexture.keyId().withSuffixedPath("/" + selectedColor.getName() + "/" + baseLandmark.get(LandmarkComponentTypes.POS).getX() + "/" + baseLandmark.get(LandmarkComponentTypes.POS).getZ()),
+					selectedTexture.keyId().withSuffixedPath("/" + selectedColor.getId() + "/" + baseLandmark.get(LandmarkComponentTypes.POS).getX() + "/" + baseLandmark.get(LandmarkComponentTypes.POS).getZ()),
 					copy -> {
-					Item item = manager.get(RegistryKeys.ITEM).get(selectedTexture.item());
+					Item item = manager.getOrThrow(RegistryKeys.ITEM).getOptionalValue(selectedTexture.item()).orElse(null);
 					if (item != null && !item.getDefaultStack().isEmpty()) copy.set(LandmarkComponentTypes.STACK, item.getDefaultStack().copy());
-					copy.set(LandmarkComponentTypes.COLOR, ColorUtil.rgbFromComponents(selectedColor.getColorComponents()));
+					copy.set(LandmarkComponentTypes.COLOR, selectedColor.getEntityColor());
 					copy.set(LandmarkComponentTypes.NAME, label);
 				}));
 			}
@@ -138,7 +141,7 @@ public class MarkerModal extends Component {
 		for (MarkerTexture texture : MarkerTextures.getInstance().asMap().values()) {
 			if (!texture.keyId().getPath().startsWith("custom/")) continue;
 			if (selectedTexture == MarkerTexture.DEFAULT) selectedTexture = texture;
-			TexturePreviewButton<MarkerTexture> markerGui = new MarkerPreviewButton(texture, selectedColor.getColorComponents());
+			TexturePreviewButton<MarkerTexture> markerGui = new MarkerPreviewButton(texture, ColorUtil.componentsFromRgb(selectedColor.getFireworkColor()));
 			textureButtons.put(texture, markerGui);
 			textureRadioGroup.addButton(markerGui);
 			textureScrollBox.getViewport().addContent(markerGui).setRelativeX(contentX);
@@ -159,12 +162,12 @@ public class MarkerModal extends Component {
 		colorRadioGroup.addListener(button -> {
 			selectedColor = button.getValue();
 			for (TexturePreviewButton<MarkerTexture> preview : textureRadioGroup) {
-				preview.reTint(selectedColor.getColorComponents());
+				preview.reTint(ColorUtil.componentsFromRgb(selectedColor.getFireworkColor()));
 			}
 		});
 		int colorContentX = 0;
 		for (DyeColor color : DyeColor.values()) {
-			TexturePreviewButton<DyeColor> colorGui = new TexturePreviewButton<>(color, BookmarkButton.TEXTURE_LEFT, BookmarkButton.WIDTH, BookmarkButton.HEIGHT, BookmarkButton.HEIGHT, color.getColorComponents());
+			TexturePreviewButton<DyeColor> colorGui = new TexturePreviewButton<>(color, BookmarkButton.TEXTURE_LEFT, BookmarkButton.WIDTH, BookmarkButton.HEIGHT, BookmarkButton.HEIGHT, ColorUtil.componentsFromRgb(color.getFireworkColor()));
 			colorButtons.put(color, colorGui);
 			colorRadioGroup.addButton(colorGui);
 			colorScrollBox.getViewport().addContent(colorGui).setRelativeX(colorContentX);
@@ -186,24 +189,26 @@ public class MarkerModal extends Component {
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		return super.mouseClicked(mouseX, mouseY, button) || textField.mouseClicked(mouseX, mouseY, button);
+	public boolean mouseClicked(Click click, boolean doubled) {
+		return super.mouseClicked(click, doubled) || textField.mouseClicked(click, doubled);
 	}
 
 	@Override
-	public boolean keyPressed(int aa, int bb, int cc) {
-		return super.keyPressed(aa, bb, cc) || textField.keyPressed(aa, bb, cc);
+	public boolean keyPressed(KeyInput input) {
+		return super.keyPressed(input) || textField.keyPressed(input);
 	}
 
 	@Override
-	public boolean charTyped(char aa, int bb) {
-		return super.charTyped(aa, bb) || textField.charTyped(aa, bb);
+	public boolean charTyped(CharInput input) {
+		return super.charTyped(input) || textField.charTyped(input);
 	}
 
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float partialTick) {
-		this.renderBackground(context);
-		drawCentered(context, Text.translatable("gui.antique_atlas.marker.label"), this.height / 2 - 80, 0xDDDDDD, true);
+		this.renderDarkening(context);
+		drawCentered(context, Text.translatable("gui.antique_atlas.marker.label"), this.height / 2 - 80, 0xFFDDDDDD, true);
+		btnCancel.render(context, mouseX, mouseY, partialTick);
+		btnDone.render(context, mouseX, mouseY, partialTick);
 		textField.render(context, mouseX, mouseY, partialTick);
 		// Darker background for marker type selector
 		context.fillGradient(textureScrollBox.getGuiX() + 1, textureScrollBox.getGuiY() + 1,
